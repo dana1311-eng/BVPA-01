@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BVPA Platform — Wireframe Prototype</title>
+<style>
+  :root {
+    --navy:  #1B2A4A;
+    --teal:  #2A7F7F;
+    --gray:  #F3F4F6;
+    --white: #FFFFFF;
+    --ui:    -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--ui);
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .header { text-align: center; margin-bottom: 48px; }
+  .header .org {
+    font-size: 11px;
+    color: rgba(255,255,255,.35);
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: .01em;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 14px;
+    color: rgba(255,255,255,.4);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    padding: 28px;
+    text-decoration: none;
+    transition: background .15s, border-color .15s, transform .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card:hover {
+    background: rgba(255,255,255,.09);
+    border-color: var(--teal);
+    transform: translateY(-2px);
+  }
+
+  .card-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: rgba(255,255,255,.3);
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,.45);
+    line-height: 1.5;
+  }
+  .card-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--teal);
+    margin-top: 4px;
+  }
+  .card-tag::after { content: '→'; }
+
+  .footer {
+    margin-top: 48px;
+    font-size: 12px;
+    color: rgba(255,255,255,.2);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="org">Buffalo Valley Produce Auction · Lato AI</div>
+    <h1>Platform Wireframe Prototype</h1>
+    <p>Round 1 · Skeleton screens · June 2026</p>
+  </div>
+
+  <div class="cards">
+
+    <a class="card" href="/platform.html">
+      <div class="card-icon">🖥️</div>
+      <div class="card-label">Internal Platform</div>
+      <div class="card-title">Full Platform</div>
+      <div class="card-desc">
+        Auctions, Buyers, Consignors, Auction Hub, and Invoice & Print.
+        Steps 1 through 6 of the operational story.
+      </div>
+      <div class="card-tag">Open platform</div>
+    </a>
+
+    <a class="card" href="/clerk.html">
+      <div class="card-icon">⚡</div>
+      <div class="card-label">Separate Station · /clerk</div>
+      <div class="card-title">Clerk Portal</div>
+      <div class="card-desc">
+        Keyboard-only sales entry. Select auction, enter transactions
+        inline. Tab to advance, Enter to confirm. No mouse required.
+      </div>
+      <div class="card-tag">Open clerk station</div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    Wireframe · No real data · For review and alignment only<br>
+    Lato AI for Buffalo Valley Produce Auction · Prototype Phase
+  </div>
+
+</body>
+</html>

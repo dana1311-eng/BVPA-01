@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "/",         "dest": "/index.html"    },
+    { "src": "/platform", "dest": "/platform.html" },
+    { "src": "/clerk",    "dest": "/clerk.html"     }
+  ]
+}

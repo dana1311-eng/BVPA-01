@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BVPA — Full Platform</title>
+<style>
+  :root {
+    --navy:     #1B2A4A;
+    --navy-mid: #253556;
+    --teal:     #2A7F7F;
+    --teal-dk:  #1F6060;
+    --teal-lt:  #E6F4F4;
+    --amber:    #D97706;
+    --amber-lt: #FEF3C7;
+    --red:      #B91C1C;
+    --red-lt:   #FEE2E2;
+    --green:    #166534;
+    --green-lt: #DCFCE7;
+    --gray-50:  #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --white:    #FFFFFF;
+    --mono:     'Courier New', Courier, monospace;
+    --ui:       -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --r:        6px;
+    --shadow:   0 1px 3px rgba(0,0,0,.1);
+    --shadow-md:0 4px 12px rgba(0,0,0,.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--ui); background: var(--gray-100); color: var(--gray-900); font-size: 14px; overflow: hidden; height: 100vh; }
+
+  /* ── SHELL ─────────────────────────────────── */
+  .shell { display: flex; height: 100vh; }
+
+  /* ── SIDEBAR ───────────────────────────────── */
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sidebar-brand {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .sidebar-brand .tag {
+    font-size: 10px;
+    color: rgba(255,255,255,.35);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .sidebar-brand .name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.3;
+    margin-top: 3px;
+  }
+
+  .nav-section { padding: 12px 0 4px; }
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: rgba(255,255,255,.3);
+    padding: 0 16px 5px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    color: rgba(255,255,255,.6);
+    transition: background .12s, color .12s;
+    border-radius: 0;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: var(--white); }
+  .nav-item.active {
+    background: var(--teal);
+    color: var(--white);
+    font-weight: 600;
+  }
+  .nav-item .ico { font-size: 14px; width: 16px; text-align: center; }
+
+  .nav-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,.06);
+    margin: 8px 0;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 12px 16px;
+    border-top: 1px solid rgba(255,255,255,.07);
+    font-size: 11px;
+    color: rgba(255,255,255,.3);
+  }
+  .sidebar-bottom strong { color: rgba(255,255,255,.55); display: block; margin-bottom: 2px; }
+
+  /* ── MAIN ──────────────────────────────────── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── TOPBAR ────────────────────────────────── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 22px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .topbar-title { font-size: 15px; font-weight: 800; color: var(--navy); }
+  .topbar-crumb {
+    font-size: 12px;
+    color: var(--gray-400);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--gray-500); }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+  .pill-green  { background: var(--green-lt);  color: var(--green); }
+  .pill-amber  { background: var(--amber-lt); color: var(--amber); }
+  .pill-teal   { background: var(--teal-lt);  color: var(--teal); }
+  .pill-red    { background: var(--red-lt);   color: var(--red); }
+  .pill-gray   { background: var(--gray-200); color: var(--gray-600); }
+
+  /* ── CONTENT ───────────────────────────────── */
+  .content { flex: 1; overflow-y: auto; padding: 22px; }
+
+  /* ── PAGE HEADER ───────────────────────────── */
+  .page-header { margin-bottom: 20px; }
+  .page-header h2 { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .page-header p { font-size: 13px; color: var(--gray-500); margin-top: 3px; }
+
+  /* ── SCREEN TOGGLE ─────────────────────────── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── CARDS ─────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .card-body { padding: 16px; }
+
+  /* ── GRID ──────────────────────────────────── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+  .span2 { grid-column: span 2; }
+
+  /* ── STAT BOXES ────────────────────────────── */
+  .stats-row { display: grid; gap: 14px; margin-bottom: 18px; }
+  .stats-row.s4 { grid-template-columns: repeat(4,1fr); }
+  .stats-row.s5 { grid-template-columns: repeat(5,1fr); }
+  .stat {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--r);
+    padding: 14px 16px;
+  }
+  .stat-lbl { font-size: 11px; color: var(--gray-400); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .stat-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  /* ── TABLES ────────────────────────────────── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--gray-50);
+    color: var(--gray-500);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 2px solid var(--gray-200);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--gray-100); }
+  tbody tr:hover { background: var(--gray-50); }
+  tbody td { padding: 10px 12px; color: var(--gray-700); }
+  tbody td.mono { font-family: var(--mono); font-size: 12px; }
+  tbody td.num { text-align: right; font-family: var(--mono); }
+  tfoot td { padding: 10px 12px; font-weight: 700; border-top: 2px solid var(--gray-200); font-size: 13px; }
+  tfoot td.num { text-align: right; font-family: var(--mono); }
+
+  /* ── FORMS ─────────────────────────────────── */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .field input, .field select, .field textarea {
+    border: 1px solid var(--gray-300);
+    border-radius: var(--r);
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: var(--ui);
+    color: var(--gray-900);
+    background: var(--white);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(42,127,127,.12);
+  }
+  .field .fnote { font-size: 11px; color: var(--gray-400); }
+  .field-group { display: flex; flex-direction: column; gap: 14px; }
+  .field-row { display: grid; gap: 12px; }
+  .fr2 { grid-template-columns: 1fr 1fr; }
+  .fr3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── BUTTONS ───────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--r);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all .15s;
+    font-family: var(--ui);
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--teal); color: var(--white); border-color: var(--teal); }
+  .btn-primary:hover { background: var(--teal-dk); }
+  .btn-navy { background: var(--navy); color: var(--white); }
+  .btn-navy:hover { background: var(--navy-mid); }
+  .btn-outline { background: var(--white); color: var(--gray-700); border-color: var(--gray-300); }
+  .btn-outline:hover { background: var(--gray-50); }
+  .btn-danger { background: var(--red); color: var(--white); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-lg { padding: 11px 22px; font-size: 14px; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ── ALERT ─────────────────────────────────── */
+  .alert {
+    padding: 10px 14px;
+    border-radius: var(--r);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .alert-warn { background: var(--amber-lt); color: #92400e; border: 1px solid #FCD34D; }
+  .alert-info { background: var(--teal-lt); color: #164e63; border: 1px solid #7DD3D3; }
+  .alert-ok   { background: var(--green-lt); color: var(--green); border: 1px solid #86EFAC; }
+
+  /* ── SEARCH BAR ────────────────────────────── */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-bar input {
+    flex: 1;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--r);
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: var(--ui);
+    color: var(--gray-900);
+  }
+  .search-bar input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(42,127,127,.12); }
+
+  /* ── SPLIT LAYOUT (table left, form right) ── */
+  .split { display: grid; grid-template-columns: 1fr 360px; gap: 18px; align-items: start; }
+  .split.wide { grid-template-columns: 1fr 420px; }
+
+  /* ── PROFILE HEADER ────────────────────────── */
+  .profile-bar {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--r);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .profile-bar .pname { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .profile-bar .pmeta { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
+
+  /* ── META GRID ─────────────────────────────── */
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .meta-item .ml { font-size: 10px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .07em; }
+  .meta-item .mv { font-size: 14px; color: var(--gray-900); margin-top: 3px; }
+  .meta-item .mv.lg { font-size: 20px; font-weight: 800; }
+
+  /* ── TABS ──────────────────────────────────── */
+  .tabs { display: flex; border-bottom: 2px solid var(--gray-200); margin-bottom: 16px; }
+  .tab {
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-400);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color .15s, border-color .15s;
+  }
+  .tab:hover { color: var(--navy); }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+  /* ── SECTION HEADER ────────────────────────── */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 12px;
+  }
+  .sec-head h3 { font-size: 12px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── INVOICE STATION ───────────────────────── */
+  .invoice-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .invoice-header-bar {
+    background: var(--navy);
+    color: var(--white);
+    padding: 20px 24px;
+    border-radius: var(--r) var(--r) 0 0;
+    text-align: center;
+  }
+  .invoice-header-bar h2 { font-size: 17px; font-weight: 800; letter-spacing: .04em; }
+  .invoice-header-bar p { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+  .invoice-body { background: var(--white); border: 1px solid var(--gray-200); border-top: none; border-radius: 0 0 var(--r) var(--r); padding: 24px; }
+
+  /* ── RECEIPT MOCK ──────────────────────────── */
+  .receipt {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--r);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 18px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .receipt-hdr { text-align: center; line-height: 1.7; margin-bottom: 10px; }
+  .r-divider { border: none; border-top: 1px dashed var(--gray-300); margin: 8px 0; }
+  .receipt table { font-family: var(--mono); font-size: 11px; }
+  .receipt thead th { font-size: 9px; background: none; border-bottom: 1px solid var(--gray-300); padding: 4px 6px; }
+  .receipt tbody td { padding: 3px 6px; border: none; }
+  .receipt tfoot td { border-top: 1px solid var(--gray-300); padding: 4px 6px; }
+
+  /* ── SCROLLABLE SECTION ────────────────────── */
+  .scroll-x { overflow-x: auto; }
+
+  /* ── WF BADGE ──────────────────────────────── */
+  .wf-badge {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(27,42,74,.9);
+    color: rgba(255,255,255,.7);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  /* Form panel slide */
+  .form-panel {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--r);
+    padding: 18px;
+  }
+  .form-panel h3 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  /* Hub exception */
+  .exc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .exc-item:last-child { border-bottom: none; }
+  .exc-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; flex-shrink: 0; }
+  .exc-dot.amber { background: var(--amber); }
+  .exc-dot.red   { background: var(--red); }
+
+  /* Closeout line items */
+  .closeout-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .closeout-line:last-child { border-bottom: none; }
+  .closeout-line .cl-label { color: var(--gray-600); }
+  .closeout-line .cl-val { font-family: var(--mono); font-weight: 600; color: var(--gray-900); }
+  .closeout-line.total { border-top: 2px solid var(--gray-300); padding-top: 12px; margin-top: 4px; }
+  .closeout-line.total .cl-label { font-weight: 700; color: var(--navy); }
+  .closeout-line.total .cl-val { font-size: 16px; color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── SIDEBAR ─────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="tag">Buffalo Valley Produce Auction</div>
+    <div class="name">Operations Platform</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-item active" id="nav-auctions" onclick="go('auctions','Auctions')">
+      <span class="ico">🏷️</span> Auctions
+    </div>
+    <div class="nav-item" id="nav-buyers" onclick="go('buyers','Buyers')">
+      <span class="ico">🧑‍🤝‍🧑</span> Buyers
+    </div>
+    <div class="nav-item" id="nav-consignors" onclick="go('consignors','Consignors')">
+      <span class="ico">🌱</span> Consignors
+    </div>
+  </div>
+
+  <hr class="nav-divider">
+
+  <div class="nav-section">
+    <div class="nav-section-label">Live Operations</div>
+    <div class="nav-item" id="nav-hub" onclick="go('hub','Auction Hub')">
+      <span class="ico">📡</span> Auction Hub
+    </div>
+    <div class="nav-item" id="nav-invoice" onclick="go('invoice','Invoice &amp; Print')">
+      <span class="ico">🖨️</span> Invoice &amp; Print
+    </div>
+  </div>
+
+  <hr class="nav-divider">
+
+  <div class="nav-section">
+    <div class="nav-section-label">Finance</div>
+    <div class="nav-item" id="nav-payments" onclick="go('payments','Payments &amp; AR')">
+      <span class="ico">💳</span> Payments &amp; AR
+    </div>
+    <div class="nav-item" id="nav-closeout" onclick="go('closeout','Daily Closeout')">
+      <span class="ico">📋</span> Daily Closeout
+    </div>
+    <div class="nav-item" id="nav-settlement" onclick="go('settlement','Settlement')">
+      <span class="ico">📤</span> Settlement
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <strong>Admin · Full Platform</strong>
+    All features visible
+  </div>
+</nav>
+
+<!-- ── MAIN ────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbar-title">Auctions</div>
+      <div class="topbar-crumb" id="topbar-crumb"></div>
+    </div>
+    <div class="topbar-right">
+      <span>BVPA Operations</span>
+      <span class="pill pill-green">● Auction 260512 Active</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+<!-- ════════════════════════════════════════════
+     VIEW: AUCTIONS
+════════════════════════════════════════════ -->
+<div class="view active" id="view-auctions">
+  <div class="split wide">
+
+    <!-- Left: list -->
+    <div>
+      <div class="page-header">
+        <h2>Auctions</h2>
+        <p>All auction events — past, active, and upcoming</p>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="Search by auction ID, date, or type…" />
+        <button class="btn btn-outline btn-sm">Filter</button>
+      </div>
+
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Auction ID</th><th>Date</th><th>Type</th><th>Status</th><th>Transactions</th><th class="num">Sale Total</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">260512</td>
+                <td>May 12, 2026</td>
+                <td>Regular Live</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="mono">3,671</td>
+                <td class="num">$51,340.72</td>
+                <td><button class="btn btn-outline btn-sm">Open</button></td>
+              </tr>
+              <tr>
+                <td class="mono">260428</td>
+                <td>Apr 28, 2026</td>
+                <td>Regular Live</td>
+                <td><span class="pill pill-gray">Closed</span></td>
+                <td class="mono">4,102</td>
+                <td class="num">$63,847.50</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">260423</td>
+                <td>Apr 23, 2026</td>
+                <td>Regular Live</td>
+                <td><span class="pill pill-gray">Closed</span></td>
+                <td class="mono">3,890</td>
+                <td class="num">$50,870.13</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">260519</td>
+                <td>May 19, 2026</td>
+                <td>Regular Live</td>
+                <td><span class="pill pill-amber">Setup</span></td>
+                <td class="mono">—</td>
+                <td class="num">—</td>
+                <td><button class="btn btn-outline btn-sm">Configure</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: create form -->
+    <div>
+      <div class="page-header">
+        <h2>Create New Auction</h2>
+        <p>Set up a new auction event</p>
+      </div>
+      <div class="form-panel">
+        <h3>Auction Details</h3>
+        <div class="field-group">
+          <div class="field">
+            <label>Auction Date *</label>
+            <input type="date" value="2026-05-19" />
+          </div>
+          <div class="field">
+            <label>Auction Type *</label>
+            <select>
+              <option>Regular Live Auction</option>
+              <option>Cataloged Auction</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Notes / Description</label>
+            <input type="text" placeholder="Optional operational notes" />
+          </div>
+
+          <div style="border-top: 1px solid var(--gray-200); padding-top: 14px; margin-top: 2px;">
+            <div style="font-size:11px; font-weight:700; color:var(--gray-500); text-transform:uppercase; letter-spacing:.07em; margin-bottom:12px;">Station Setup</div>
+            <div class="field-row fr2">
+              <div class="field">
+                <label>Terminal IDs</label>
+                <input type="text" placeholder="e.g. T0, T5" value="T0, T5" />
+              </div>
+              <div class="field">
+                <label>Clerk Stations</label>
+                <input type="text" placeholder="e.g. T0" value="T0" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px;">
+              <label>Invoice / Print Stations</label>
+              <input type="text" placeholder="e.g. T5" value="T5" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="padding-top: 4px;">
+            <button class="btn btn-outline" style="flex:1;">Clear</button>
+            <button class="btn btn-primary" style="flex:2;">Create Auction →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: BUYERS
+════════════════════════════════════════════ -->
+<div class="view" id="view-buyers">
+  <div class="split wide">
+
+    <!-- Left: directory -->
+    <div>
+      <div class="page-header">
+        <h2>Buyers</h2>
+        <p>All registered buyers and bidder assignments</p>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="Search by name, bidder #, phone, email, buyer #…" />
+        <button class="btn btn-outline btn-sm">Filter</button>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Buyer #</th><th>Name</th><th>Location</th><th>Bidder #</th><th>Status</th><th>Open Balance</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">677</td>
+                <td style="font-weight:600;">Jessica Arrigan</td>
+                <td>Preston Park, PA</td>
+                <td class="mono">677</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="num">$0.00</td>
+                <td><button class="btn btn-outline btn-sm" onclick="showBuyerProfile()">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">333</td>
+                <td style="font-weight:600;">Yakamook J Steve</td>
+                <td>Beaver Springs, PA</td>
+                <td class="mono">333</td>
+                <td><span class="pill pill-amber">On Account</span></td>
+                <td class="num">$4,524.30</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">784</td>
+                <td style="font-weight:600;">Elias John</td>
+                <td>Connellsville, PA</td>
+                <td class="mono">784</td>
+                <td><span class="pill pill-amber">On Account</span></td>
+                <td class="num">$6,662.90</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">924</td>
+                <td style="font-weight:600;">Zimmerman M Ronald</td>
+                <td>Millville, PA</td>
+                <td class="mono">924</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="num">$0.00</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">2</td>
+                <td style="font-weight:600;">Supsic John</td>
+                <td>Sunbury, PA</td>
+                <td class="mono">2</td>
+                <td><span class="pill pill-amber">On Account</span></td>
+                <td class="num">$2.50</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Buyer Profile (inline, hidden by default) -->
+      <div id="buyer-profile-panel" style="display:none;">
+        <div class="profile-bar">
+          <div>
+            <div class="pname">Jessica Arrigan</div>
+            <div class="pmeta">2047 Crosstown Hwy, Preston Park PA 18455 · Tel: 607-435-5338</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="hideBuyerProfile()">← Back to list</button>
+            <button class="btn btn-outline btn-sm" onclick="go('invoice','Invoice &amp; Print')">🖨️ Print Invoice</button>
+            <button class="btn btn-primary btn-sm" onclick="go('payments','Payments &amp; AR')">💳 Payment →</button>
+          </div>
+        </div>
+
+        <div class="stats-row s4" style="margin-bottom:14px;">
+          <div class="stat"><div class="stat-lbl">Buyer #</div><div class="stat-val" style="font-size:18px;">#677</div></div>
+          <div class="stat"><div class="stat-lbl">Current Invoice</div><div class="stat-val">$3,241.60</div><div class="stat-sub" style="color:var(--amber);">Preliminary</div></div>
+          <div class="stat"><div class="stat-lbl">Open Balance</div><div class="stat-val" style="font-size:18px;">$0.00</div></div>
+          <div class="stat"><div class="stat-lbl">Tax Exempt</div><div class="stat-val" style="font-size:16px;">No</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Purchases — Auction 260512</div>
+            <span class="pill pill-teal">37 transactions</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>ITM #</th><th>CON #</th><th>QTY</th><th>PROD</th><th>Description</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">1</td><td>1775</td><td>120</td><td>BLU-E</td><td>POTTED ANNUALS</td><td class="num">1.10</td><td class="num">132.00</td></tr>
+                <tr><td class="mono">218</td><td>3363</td><td>60</td><td>BLU-H</td><td>SUCCULENTS</td><td class="num">1.60</td><td class="num">96.00</td></tr>
+                <tr><td class="mono">260</td><td>3363</td><td>60</td><td>BLU-H</td><td>ORCHIDS</td><td class="num">5.50</td><td class="num">330.00</td></tr>
+                <tr><td class="mono">415</td><td>3995</td><td>24</td><td>GRN-F</td><td>SNAKES</td><td class="num">6.00</td><td class="num">144.00</td></tr>
+                <tr><td class="mono">2365</td><td>3981</td><td>108</td><td>PUR-G</td><td>AFRICAN VIOLETS</td><td class="num">5.00</td><td class="num">540.00</td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="6" style="text-align:right;font-size:11px;color:var(--gray-400);">37 total · Sales Continued on Next Invoice</td><td class="num">$3,241.60</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: register form -->
+    <div>
+      <div class="page-header">
+        <h2>Register New Buyer</h2>
+        <p>Create a buyer profile and assign a bidder number</p>
+      </div>
+      <div class="form-panel">
+        <h3>Contact Information</h3>
+        <div class="field-group">
+          <div class="field-row fr2">
+            <div class="field"><label>First Name *</label><input type="text" placeholder="First" /></div>
+            <div class="field"><label>Last Name *</label><input type="text" placeholder="Last" /></div>
+          </div>
+          <div class="field"><label>Business / Farm Name</label><input type="text" placeholder="Optional" /></div>
+          <div class="field-row fr2">
+            <div class="field"><label>Phone *</label><input type="tel" placeholder="000-000-0000" /></div>
+            <div class="field"><label>Email</label><input type="email" placeholder="email@example.com" /></div>
+          </div>
+          <div class="field"><label>Street Address</label><input type="text" placeholder="Address" /></div>
+          <div class="field-row fr2">
+            <div class="field"><label>City</label><input type="text" /></div>
+            <div class="field"><label>State / ZIP</label><input type="text" /></div>
+          </div>
+
+          <div style="border-top:1px solid var(--gray-200);padding-top:14px;margin-top:2px;">
+            <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">Participation</div>
+            <div class="field"><label>Bidder # Assignment</label><select><option>Auto-assign (next available)</option><option>Manual entry</option></select></div>
+            <div class="field" style="margin-top:12px;"><label>Tax Exempt</label><select><option>Not tax exempt</option><option>Tax exempt — enter exemption #</option></select></div>
+            <div class="field" style="margin-top:12px;"><label>Multiple Bidder Numbers</label><select><option>No — single bidder number</option><option>Yes — separate trucks / destinations</option></select><div class="fnote">Use when buyer needs separate invoices per truck</div></div>
+          </div>
+
+          <div class="btn-row" style="padding-top:4px;">
+            <button class="btn btn-outline" style="flex:1;">Clear</button>
+            <button class="btn btn-primary" style="flex:2;">Save &amp; Assign Bidder # →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: CONSIGNORS
+════════════════════════════════════════════ -->
+<div class="view" id="view-consignors">
+  <div class="split wide">
+
+    <!-- Left: directory -->
+    <div>
+      <div class="page-header">
+        <h2>Consignors</h2>
+        <p>All registered consignors and their auction associations</p>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="Search by name, farm, consignor #, phone…" />
+        <button class="btn btn-outline btn-sm">Filter</button>
+      </div>
+
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Consignor #</th><th>Name / Farm</th><th>Location</th><th>Status</th><th>Auctions</th><th class="num">Last Net Payout</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">703</td>
+                <td style="font-weight:600;">Steve Esh</td>
+                <td>Aaronsburg, PA</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="mono">12</td>
+                <td class="num">$1,571.29</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">929</td>
+                <td style="font-weight:600;">Myers Family Farm LLC</td>
+                <td>Sunbury, PA</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="mono">8</td>
+                <td class="num">$4,823.70</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">1105</td>
+                <td style="font-weight:600;">—</td>
+                <td>—</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="mono">24</td>
+                <td class="num">—</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+              <tr>
+                <td class="mono">5820</td>
+                <td style="font-weight:600;">—</td>
+                <td>—</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td class="mono">31</td>
+                <td class="num">—</td>
+                <td><button class="btn btn-outline btn-sm">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: register form -->
+    <div>
+      <div class="page-header">
+        <h2>Register New Consignor</h2>
+        <p>Create a consignor profile and assign a consignor number</p>
+      </div>
+      <div class="form-panel">
+        <h3>Contact Information</h3>
+        <div class="field-group">
+          <div class="field-row fr2">
+            <div class="field"><label>First Name *</label><input type="text" placeholder="First" /></div>
+            <div class="field"><label>Last Name *</label><input type="text" placeholder="Last" /></div>
+          </div>
+          <div class="field"><label>Farm / Business Name</label><input type="text" placeholder="Optional" /></div>
+          <div class="field-row fr2">
+            <div class="field"><label>Phone *</label><input type="tel" placeholder="000-000-0000" /></div>
+            <div class="field"><label>Email</label><input type="email" placeholder="email@example.com" /></div>
+          </div>
+          <div class="field"><label>Street Address</label><input type="text" placeholder="Address" /></div>
+          <div class="field-row fr2">
+            <div class="field"><label>City</label><input type="text" /></div>
+            <div class="field"><label>State / ZIP</label><input type="text" /></div>
+          </div>
+
+          <div style="border-top:1px solid var(--gray-200);padding-top:14px;margin-top:2px;">
+            <div style="font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">Settlement Settings</div>
+            <div class="field"><label>Consignor # Assignment</label><select><option>Auto-assign (next available)</option><option>Manual entry</option></select></div>
+            <div class="field" style="margin-top:12px;"><label>Commission Rate</label><input type="text" placeholder="e.g. 11%" /></div>
+            <div class="field" style="margin-top:12px;"><label>Multiple Consignor Numbers</label><select><option>No — single number</option><option>Yes — separate farm locations / product quality</option></select></div>
+          </div>
+
+          <div class="btn-row" style="padding-top:4px;">
+            <button class="btn btn-outline" style="flex:1;">Clear</button>
+            <button class="btn btn-primary" style="flex:2;">Save &amp; Assign Consignor # →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: AUCTION HUB
+════════════════════════════════════════════ -->
+<div class="view" id="view-hub">
+
+  <div class="page-header">
+    <h2>Auction Hub</h2>
+    <p>Live monitoring — Auction 260512 · May 12, 2026</p>
+  </div>
+
+  <div class="stats-row s5" style="margin-bottom:16px;">
+    <div class="stat"><div class="stat-lbl">Auction Status</div><div class="stat-val" style="font-size:15px;color:var(--green);">● Active</div></div>
+    <div class="stat"><div class="stat-lbl">Transactions</div><div class="stat-val">3,671</div></div>
+    <div class="stat"><div class="stat-lbl">Running Total</div><div class="stat-val">$51,340</div></div>
+    <div class="stat"><div class="stat-lbl">Unresolved</div><div class="stat-val" style="color:var(--amber);">2</div></div>
+    <div class="stat"><div class="stat-lbl">Active Stations</div><div class="stat-val">2</div><div class="stat-sub">T0, T5</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Active Stations</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Terminal</th><th>Role</th><th>Last Entry</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">T0</td><td>Clerk Entry</td><td>Item #3671</td><td><span class="pill pill-green">Active</span></td></tr>
+            <tr><td class="mono">T5</td><td>Invoice / Print</td><td>Bidder #677</td><td><span class="pill pill-green">Active</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">Unresolved Items</div><button class="btn btn-outline btn-sm">View All</button></div>
+      <div>
+        <div class="exc-item">
+          <div style="display:flex;align-items:center;">
+            <div class="exc-dot amber"></div>
+            <span>Invoice #677 — partial payment pending</span>
+          </div>
+          <button class="btn btn-outline btn-sm">Review</button>
+        </div>
+        <div class="exc-item">
+          <div style="display:flex;align-items:center;">
+            <div class="exc-dot red"></div>
+            <span>Fulfillment item #3450 — not located</span>
+          </div>
+          <button class="btn btn-outline btn-sm">Review</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Recent Transactions — Auction 260512</div>
+      <span style="font-size:12px;color:var(--gray-400);">Live · updates as clerk enters</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ITM #</th><th>TAX</th><th>PROD</th><th>CONS #</th><th>Description</th><th class="num">Unit $</th><th>Bidder</th><th>QTY</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">3667</td><td>Y</td><td>ORG-F</td><td>5820</td><td>AZALEAS</td><td class="num">17.00</td><td>586</td><td>10</td><td class="num">$170.00</td></tr>
+          <tr><td class="mono">3668</td><td>Y</td><td>ORG-F</td><td>5820</td><td>AZALEAS</td><td class="num">16.50</td><td>622</td><td>20</td><td class="num">$330.00</td></tr>
+          <tr><td class="mono">3669</td><td>Y</td><td>ORG-F</td><td>1105</td><td>PANSY FLATS</td><td class="num">5.00</td><td>848</td><td>30</td><td class="num">$150.00</td></tr>
+          <tr><td class="mono">3670</td><td>Y</td><td>ORG-F</td><td>1105</td><td>PANSY FLATS</td><td class="num">4.00</td><td>419</td><td>30</td><td class="num">$120.00</td></tr>
+          <tr style="background:var(--teal-lt);"><td class="mono">3671</td><td>Y</td><td>ORG-F</td><td>1105</td><td>PANSY FLATS</td><td class="num">5.50</td><td>566</td><td>30</td><td class="num">$165.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: INVOICE & PRINT
+════════════════════════════════════════════ -->
+<div class="view" id="view-invoice">
+  <div class="invoice-wrap">
+
+    <div class="invoice-header-bar">
+      <h2>★ ★ &nbsp; INVOICE LOOKUP &amp; PRINT &nbsp; ★ ★</h2>
+      <p>Auction 260512 · May 12, 2026 · Terminal T5</p>
+    </div>
+
+    <div class="invoice-body">
+      <div class="field" style="margin-bottom:16px;">
+        <label>Enter Bidder Number</label>
+        <input type="text" style="font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.1em;padding:12px 14px;" placeholder="Bidder # . . . . . . ." id="inv-bidder-input" />
+      </div>
+      <div class="btn-row" style="margin-bottom:20px;">
+        <button class="btn btn-navy btn-lg" style="flex:1;" onclick="showInvoice()">Retrieve Invoice →</button>
+      </div>
+
+      <div id="invoice-result" style="display:none;">
+        <div class="alert alert-ok">✓ Invoice found · Bidder #677 · Jessica Arrigan · 37 transactions · $3,241.60</div>
+
+        <div class="tabs">
+          <div class="tab active">Invoice</div>
+          <div class="tab">Checkout</div>
+        </div>
+
+        <div class="receipt">
+          <div class="receipt-hdr">
+            <strong>BUFFALO VALLEY PRODUCE AUCTION INC</strong><br/>
+            22 VIOLET ROAD, MIFFLINBURG PA 17844<br/>
+            570-966-1151 · www.buffvalleyproduce.com<br/>
+            <hr class="r-divider"/>
+            RECEIPT &nbsp;&nbsp; AUCTION ID: 260512 &nbsp;&nbsp; DATE: 05/12/26<br/>
+            BIDDER #: 677 &nbsp;&nbsp; TRANSACTIONS = 37 &nbsp;&nbsp; TERMINAL: T5<br/>
+            CHECKED OUT AT 12:56<br/>
+            <hr class="r-divider"/>
+            JESSICA ARRIGAN<br/>
+            2047 CROSSTOWN HWY<br/>
+            PRESTON PARK, PA &nbsp;18455 &nbsp;&nbsp; LOCATION: BVPA<br/>
+            TEL. 607-435-5338
+          </div>
+          <hr class="r-divider"/>
+          <table>
+            <thead><tr><th>ITM#</th><th>CON#</th><th>QTY</th><th>CODE</th><th>ITEM DESCRIPTION</th><th style="text-align:right;">PRICE</th><th style="text-align:right;">TOTAL</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1775</td><td>120</td><td>BLU-E</td><td>POTTED ANNUALS</td><td style="text-align:right;">1.10</td><td style="text-align:right;">132.00</td></tr>
+              <tr><td>218</td><td>3363</td><td>60</td><td>BLU-H</td><td>SUCCULENTS</td><td style="text-align:right;">1.60</td><td style="text-align:right;">96.00</td></tr>
+              <tr><td>260</td><td>3363</td><td>60</td><td>BLU-H</td><td>ORCHIDS</td><td style="text-align:right;">5.50</td><td style="text-align:right;">330.00</td></tr>
+              <tr><td>415</td><td>3995</td><td>24</td><td>GRN-F</td><td>SNAKES</td><td style="text-align:right;">6.00</td><td style="text-align:right;">144.00</td></tr>
+              <tr><td>544</td><td>5085</td><td>12</td><td>BRN-G</td><td>SUNFLOWER BASKETS</td><td style="text-align:right;">8.00</td><td style="text-align:right;">96.00</td></tr>
+              <tr><td>2365</td><td>3981</td><td>108</td><td>PUR-G</td><td>AFRICAN VIOLETS</td><td style="text-align:right;">5.00</td><td style="text-align:right;">540.00</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="5" style="text-align:right;font-size:10px;color:#888;">Sales Continued on Next Invoice</td><td style="text-align:right;">TOTAL</td><td style="text-align:right;font-weight:700;">$3,241.60</td></tr></tfoot>
+          </table>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <button class="btn btn-outline">🖨️ Print Invoice</button>
+          <button class="btn btn-outline">✂️ Split Invoice</button>
+          <button class="btn btn-outline">📋 Place On Account</button>
+          <button class="btn btn-primary" onclick="go('payments','Payments &amp; AR')">💳 Process Payment →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: PAYMENTS & AR
+════════════════════════════════════════════ -->
+<div class="view" id="view-payments">
+
+  <div class="page-header">
+    <h2>Payments &amp; Accounts Receivable</h2>
+    <p>Record payments, manage open balances, and review AR</p>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px; align-items:start;">
+
+    <!-- Payment entry -->
+    <div class="form-panel">
+      <h3>Record Payment</h3>
+      <div class="field-group">
+        <div class="field"><label>Bidder Number</label><input type="text" placeholder="Enter bidder # to load invoice" value="677" /></div>
+        <div style="background:var(--teal-lt);border:1px solid #7DD3D3;border-radius:var(--r);padding:10px 12px;font-size:13px;color:#164e63;">
+          ✓ Jessica Arrigan · Invoice $3,241.60 · 37 transactions · Preliminary
+        </div>
+        <div class="field"><label>Payment Method</label>
+          <select>
+            <option>Cash</option><option>Check</option>
+            <option>Charge (on account)</option>
+            <option>Externally Processed Credit Card</option>
+          </select>
+        </div>
+        <div class="field-row fr2">
+          <div class="field"><label>Amount *</label><input type="number" value="3241.60" step="0.01" /></div>
+          <div class="field"><label>Check # / Reference</label><input type="text" placeholder="Check number" /></div>
+        </div>
+        <div class="field"><label>Credit Card Surcharge</label><input type="number" placeholder="0.00" step="0.01" /><div class="fnote">Only if CC payment — per configured surcharge rules</div></div>
+        <div class="field"><label>Payment Type</label>
+          <select><option>Full Payment</option><option>Partial Payment</option><option>Place On Account</option><option>Multi-Invoice Allocation</option></select>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline" style="flex:1;">Clear</button>
+          <button class="btn btn-primary" style="flex:2;">Record Payment →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AR overview -->
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><div class="card-title">On-Account Balances — Auction 260423</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Bidder #</th><th>Name</th><th class="num">On-Account</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">785</td><td>Elias John</td><td class="num">$6,662.90</td></tr>
+              <tr><td class="mono">200</td><td>Ahearn Jr Joe</td><td class="num">$5,271.25</td></tr>
+              <tr><td class="mono">570</td><td>Brown Trevor</td><td class="num">$3,305.82</td></tr>
+              <tr><td class="mono">11</td><td>Whitenight Dale</td><td class="num">$1,166.25</td></tr>
+              <tr><td class="mono">925</td><td>Swingle Joshua/Lindsay</td><td class="num">$126.00</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="2">Total On-Account</td><td class="num">$24,353.00</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Finance Charges &amp; Statements</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">Generate Account Balance Summary</button>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">Generate Buyer Statements</button>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">Review Finance Charge Eligibility</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: DAILY CLOSEOUT
+════════════════════════════════════════════ -->
+<div class="view" id="view-closeout">
+
+  <div class="page-header">
+    <h2>Daily Financial Closeout</h2>
+    <p>Auction 260423 · April 23, 2026 · Report generated 14:15</p>
+  </div>
+
+  <div class="alert alert-warn">⚠ 2 adjustment records require review before this closeout can be finalized.</div>
+
+  <div class="stats-row s5" style="margin-bottom:16px;">
+    <div class="stat"><div class="stat-lbl">Cash</div><div class="stat-val">$4,029.05</div></div>
+    <div class="stat"><div class="stat-lbl">Checks</div><div class="stat-val">$20,274.14</div></div>
+    <div class="stat"><div class="stat-lbl">Charges</div><div class="stat-val">$2,684.53</div></div>
+    <div class="stat"><div class="stat-lbl">On-Account</div><div class="stat-val">$24,353.00</div></div>
+    <div class="stat"><div class="stat-lbl">CC Surcharge</div><div class="stat-val">$78.19</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px;align-items:start;">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Balance Sheet — Auction 260423</div>
+        <span class="pill pill-amber">In Review</span>
+      </div>
+      <div class="card-body">
+        <div class="closeout-line"><span class="cl-label">Total Cash / Check / Charge Receipts</span><span class="cl-val">$26,987.72</span></div>
+        <div class="closeout-line"><span class="cl-label">Total On-Account Amount</span><span class="cl-val">$24,353.00</span></div>
+        <div class="closeout-line"><span class="cl-label">Total Taxes Collected</span><span class="cl-val">$392.40</span></div>
+        <div class="closeout-line"><span class="cl-label">Total Buyer's Premium Collected</span><span class="cl-val">$0.00</span></div>
+        <div class="closeout-line"><span class="cl-label">CC / Check Surcharge Amount</span><span class="cl-val">$78.19</span></div>
+        <div class="closeout-line"><span class="cl-label">Auction Sale Total (#1+#2−#3−#4−#5)</span><span class="cl-val">$50,870.13</span></div>
+        <div class="closeout-line total"><span class="cl-label">Total Sales Proceeds (#3+#4+#5+#6)</span><span class="cl-val">$51,340.72</span></div>
+        <div style="margin-top:12px;font-size:11px;color:var(--gray-400);">Taxable: $6,539.90 · Non-Taxable: $44,408.41</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><div class="card-title">Cash Receipts by Terminal</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Terminal</th><th class="num">Charge</th><th class="num">Checks</th><th class="num">Cash</th></tr></thead>
+            <tbody>
+              <tr><td>T0</td><td class="num">$1,799.32</td><td class="num">$12,338.00</td><td class="num">$2,984.53</td></tr>
+              <tr><td>T5</td><td class="num">$885.21</td><td class="num">$7,936.14</td><td class="num">$1,044.52</td></tr>
+            </tbody>
+            <tfoot><tr><td>Adjusted</td><td class="num">$2,684.53</td><td class="num">$20,274.14</td><td class="num">$4,029.05</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Closeout Actions</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">View Adjustment List</button>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">🖨️ Print Closeout Reports</button>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">📥 Export Closeout Data</button>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">✓ Finalize Closeout →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     VIEW: SETTLEMENT
+════════════════════════════════════════════ -->
+<div class="view" id="view-settlement">
+
+  <div class="page-header">
+    <h2>Settlement &amp; Weekly Payout</h2>
+    <p>Consignor settlement review and payout preparation</p>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px; align-items:start;">
+
+    <div>
+      <div class="form-panel" style="margin-bottom:14px;">
+        <h3>Settlement Period</h3>
+        <div class="field-group">
+          <div class="field-row fr2">
+            <div class="field"><label>Period Start</label><input type="date" value="2026-04-21" /></div>
+            <div class="field"><label>Period End</label><input type="date" value="2026-04-28" /></div>
+          </div>
+          <div class="field"><label>Consignor</label>
+            <select><option>All Consignors</option><option selected>703 — Steve Esh</option><option>929 — Myers Family Farm</option></select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">Load Settlement →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Consignor #703 — Steve Esh</div>
+          <span class="pill pill-green">Payout Ready</span>
+        </div>
+        <div class="card-body">
+          <div class="closeout-line"><span class="cl-label">Total Gross Sale Amount</span><span class="cl-val">$1,765.50</span></div>
+          <div class="closeout-line"><span class="cl-label">Actual Sales Total</span><span class="cl-val">$1,765.50</span></div>
+          <div class="closeout-line"><span class="cl-label">Less Commission (11%)</span><span class="cl-val" style="color:var(--red);">− $194.21</span></div>
+          <div class="closeout-line"><span class="cl-label">Packaging Deductions</span><span class="cl-val">$0.00</span></div>
+          <div class="closeout-line total"><span class="cl-label">Total Net Proceeds / Due to Seller</span><span class="cl-val" style="color:var(--green);">$1,571.29</span></div>
+          <div style="margin-top:12px;font-size:11px;color:var(--gray-400);">23 items sold · Completed: YES</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><div class="card-title">Seller Matched Inventory</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>PROD</th><th>ITM #</th><th>Description</th><th>QTY</th><th class="num">Unit $</th><th class="num">Total</th><th class="num">Seller Net</th><th>Bidder</th></tr></thead>
+            <tbody>
+              <tr><td>WHT-G</td><td class="mono">4319</td><td>BASKETS</td><td>6</td><td class="num">10.00</td><td class="num">60.00</td><td class="num">53.40</td><td>579</td></tr>
+              <tr><td>WHT-G</td><td class="mono">4320</td><td>PETUNIAS</td><td>90</td><td class="num">1.00</td><td class="num">90.00</td><td class="num">80.10</td><td>55</td></tr>
+              <tr><td>WHT-G</td><td class="mono">4321</td><td>BASKETS</td><td>6</td><td class="num">10.00</td><td class="num">60.00</td><td class="num">53.40</td><td>124</td></tr>
+              <tr><td>WHT-G</td><td class="mono">4330</td><td>ASSORTED ANNUALS</td><td>36</td><td class="num">2.75</td><td class="num">99.00</td><td class="num">88.11</td><td>744</td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="5" style="font-size:10px;color:var(--gray-400);">23 total items</td><td class="num">$1,765.50</td><td class="num">$1,571.29</td><td></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">Payout Actions</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field"><label>Check Number</label><input type="text" placeholder="Assign check number" /></div>
+          <div class="field"><label>Payout Date</label><input type="date" value="2026-04-30" /></div>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">🖨️ Print Settlement Statement</button>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;">📥 QuickBooks Export (.csv)</button>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;">✓ Mark Payout Ready</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="wf-badge" id="wf-badge">Wireframe · BVPA Full Platform · Auctions</div>
+
+<script>
+  // ── NAVIGATION ──────────────────────────────────
+  const viewMap = {
+    auctions:   { view: 'auctions',   title: 'Auctions',            nav: 'nav-auctions' },
+    buyers:     { view: 'buyers',     title: 'Buyers',              nav: 'nav-buyers' },
+    consignors: { view: 'consignors', title: 'Consignors',          nav: 'nav-consignors' },
+    hub:        { view: 'hub',        title: 'Auction Hub',         nav: 'nav-hub' },
+    invoice:    { view: 'invoice',    title: 'Invoice & Print',     nav: 'nav-invoice' },
+    payments:   { view: 'payments',   title: 'Payments & AR',       nav: 'nav-payments' },
+    closeout:   { view: 'closeout',   title: 'Daily Closeout',      nav: 'nav-closeout' },
+    settlement: { view: 'settlement', title: 'Settlement',          nav: 'nav-settlement' },
+  };
+
+  function go(id, title) {
+    // hide all views
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    // deactivate nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    // activate
+    const cfg = viewMap[id];
+    if (!cfg) return;
+    document.getElementById('view-' + cfg.view).classList.add('active');
+    document.getElementById(cfg.nav).classList.add('active');
+    document.getElementById('topbar-title').textContent = cfg.title;
+    document.getElementById('wf-badge').textContent = 'Wireframe · BVPA Full Platform · ' + cfg.title;
+    // hide buyer profile if navigating away
+    hideBuyerProfile();
+    window.scrollTo(0,0);
+  }
+
+  // ── BUYER PROFILE ───────────────────────────────
+  function showBuyerProfile() {
+    document.getElementById('buyer-profile-panel').style.display = 'block';
+    document.getElementById('buyer-profile-panel').scrollIntoView({ behavior: 'smooth' });
+  }
+  function hideBuyerProfile() {
+    const p = document.getElementById('buyer-profile-panel');
+    if (p) p.style.display = 'none';
+  }
+
+  // ── INVOICE LOOKUP ──────────────────────────────
+  function showInvoice() {
+    document.getElementById('invoice-result').style.display = 'block';
+  }
+
+  // ── KEYBOARD ────────────────────────────────────
+  document.getElementById('inv-bidder-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') showInvoice();
+  });
+</script>
+</body>
+</html>

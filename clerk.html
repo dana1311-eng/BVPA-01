@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BVPA — Clerk Station</title>
+<style>
+  :root {
+    --navy:    #1B2A4A;
+    --teal:    #2A7F7F;
+    --teal-lt: #E6F4F4;
+    --amber:   #D97706;
+    --green:   #166534;
+    --green-lt:#DCFCE7;
+    --gray-50: #F9FAFB;
+    --gray-100:#F3F4F6;
+    --gray-200:#E5E7EB;
+    --gray-300:#D1D5DB;
+    --gray-400:#9CA3AF;
+    --gray-500:#6B7280;
+    --gray-700:#374151;
+    --gray-900:#111827;
+    --white:   #FFFFFF;
+    --mono:    'Courier New', Courier, monospace;
+    --ui:      -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --row-h:   28px;
+    --col:     52px 36px 58px 60px 1fr 72px 62px 50px 84px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--mono); background: var(--white); color: var(--gray-900); font-size: 13px; overflow: hidden; }
+
+  .screen { display: none; height: 100vh; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ══════════════════════════════════════════
+     SCREEN 1 — AUCTION SELECTION
+  ══════════════════════════════════════════ */
+  #screen-select {
+    background: var(--navy);
+    align-items: center;
+    justify-content: center;
+  }
+  .sel-wrap { width: 460px; }
+  .sel-logo { text-align: center; margin-bottom: 32px; }
+  .sel-logo .org { font-size: 11px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .14em; font-family: var(--ui); margin-bottom: 8px; }
+  .sel-logo .name { font-size: 24px; font-weight: 800; font-family: var(--ui); color: var(--white); }
+  .sel-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 28px; }
+  .sel-label { font-size: 10px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .12em; font-family: var(--ui); margin-bottom: 10px; }
+  .auction-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 6px; margin-bottom: 8px; cursor: pointer; transition: background .12s, border-color .12s; }
+  .auction-row:hover { background: rgba(255,255,255,.07); }
+  .auction-row.sel { background: rgba(42,127,127,.3); border-color: var(--teal); }
+  .auction-row .aid { font-size: 16px; font-weight: 700; color: var(--white); letter-spacing: .04em; }
+  .auction-row .ameta { font-size: 11px; color: rgba(255,255,255,.4); font-family: var(--ui); margin-top: 2px; }
+  .auction-row .abadge { font-size: 10px; font-weight: 700; font-family: var(--ui); padding: 3px 9px; border-radius: 20px; text-transform: uppercase; letter-spacing: .06em; }
+  .badge-active { background: var(--green-lt); color: var(--green); }
+  .badge-setup  { background: #FEF3C7; color: var(--amber); }
+  .sel-divider { border: none; border-top: 1px solid rgba(255,255,255,.07); margin: 20px 0; }
+  .sel-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .sel-field label { display: block; font-size: 10px; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .1em; font-family: var(--ui); margin-bottom: 5px; }
+  .sel-field input { width: 100%; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 5px; padding: 9px 11px; font-size: 14px; font-family: var(--mono); color: var(--white); }
+  .sel-field input::placeholder { color: rgba(255,255,255,.2); }
+  .sel-field input:focus { outline: none; border-color: var(--teal); background: rgba(42,127,127,.15); }
+  .btn-start { width: 100%; background: var(--teal); color: var(--white); border: none; border-radius: 6px; padding: 13px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: var(--ui); letter-spacing: .03em; transition: background .15s; }
+  .btn-start:hover { background: #1F6060; }
+
+  /* ══════════════════════════════════════════
+     SCREEN 2 — CLERK ENTRY
+  ══════════════════════════════════════════ */
+  #screen-entry { overflow: hidden; }
+
+  /* Top bar */
+  .topbar { background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 36px; flex-shrink: 0; font-family: var(--ui); font-size: 12px; }
+  .topbar-l { display: flex; align-items: center; gap: 18px; }
+  .topbar-title { font-weight: 800; font-size: 13px; letter-spacing: .03em; }
+  .topbar-meta { color: rgba(255,255,255,.45); }
+  .topbar-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .06em; background: var(--green-lt); color: var(--green); }
+  .topbar-r { display: flex; align-items: center; gap: 14px; color: rgba(255,255,255,.4); }
+  .btn-switch { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 4px; color: rgba(255,255,255,.55); font-size: 11px; font-family: var(--ui); padding: 3px 9px; cursor: pointer; }
+  .btn-switch:hover { background: rgba(255,255,255,.15); color: var(--white); }
+
+  /* Column header — fixed */
+  .col-header { display: grid; grid-template-columns: var(--col); background: var(--navy); border-bottom: 2px solid rgba(255,255,255,.12); flex-shrink: 0; }
+  .col-header div { padding: 5px 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.5); border-right: 1px solid rgba(255,255,255,.06); font-family: var(--ui); white-space: nowrap; }
+  .col-header div:last-child { border-right: none; text-align: right; }
+
+  /* ── SCROLL CONTAINER ───────────────────────────
+     The entire table (committed rows + active row +
+     padding below) lives here and scrolls together.
+  ──────────────────────────────────────────────── */
+  .table-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  /* Committed rows */
+  .tx-row { display: grid; grid-template-columns: var(--col); border-bottom: 1px solid var(--gray-100); height: var(--row-h); }
+  .tx-row:nth-child(even) { background: var(--gray-50); }
+  .tx-row:hover { background: var(--teal-lt); }
+  .tx-cell { padding: 5px 6px; font-size: 12px; color: var(--gray-700); border-right: 1px solid var(--gray-100); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; }
+  .tx-cell:last-child { border-right: none; justify-content: flex-end; font-weight: 600; color: var(--navy); }
+  .tx-cell.passed { color: var(--amber); font-style: italic; }
+
+  /* ── ACTIVE ROW — lives inside scroll container ── */
+  .active-row-wrap {
+    border-top: 2px solid var(--teal);
+    border-bottom: 2px solid var(--teal);
+    background: #EBF7F7;
+    position: relative;
+  }
+  .active-row-label {
+    position: absolute;
+    top: 0; left: 0;
+    background: var(--teal);
+    color: var(--white);
+    font-size: 9px;
+    font-weight: 700;
+    font-family: var(--ui);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 1px 7px 1px 6px;
+    border-radius: 0 0 4px 0;
+    z-index: 2;
+  }
+  .active-row { display: grid; grid-template-columns: var(--col); padding-top: 2px; }
+  .active-cell { padding: 1px 2px; border-right: 1px solid var(--gray-200); }
+  .active-cell:last-child { border-right: none; }
+
+  .cell-itm { display: flex; align-items: center; padding: 4px 6px; font-size: 12px; font-weight: 700; color: var(--teal); }
+  .cell-input { width: 100%; background: transparent; border: none; padding: 4px 4px; font-size: 13px; font-family: var(--mono); color: var(--gray-900); outline: none; height: 26px; }
+  .cell-input:focus { background: var(--white); box-shadow: inset 0 0 0 2px var(--teal); border-radius: 2px; }
+  .cell-total { width: 100%; background: transparent; border: none; padding: 4px 4px; font-size: 13px; font-family: var(--mono); color: var(--teal); font-weight: 700; text-align: right; outline: none; cursor: default; height: 26px; }
+
+  /* Spacer below active row so it can scroll to vertical center */
+  .table-spacer { pointer-events: none; }
+
+  /* Footer */
+  .footer { background: var(--navy); color: rgba(255,255,255,.5); display: flex; align-items: center; justify-content: space-between; padding: 5px 14px; height: 28px; flex-shrink: 0; font-size: 11px; font-family: var(--ui); }
+  .footer-hints { display: flex; gap: 14px; align-items: center; }
+  .footer-hints .h { display: flex; align-items: center; gap: 4px; }
+  .kkey { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 3px; padding: 1px 5px; font-size: 10px; font-family: var(--mono); color: rgba(255,255,255,.7); }
+  .footer-stats { display: flex; gap: 20px; }
+  .fstat { display: flex; align-items: center; gap: 5px; }
+  .fstat .fl { color: rgba(255,255,255,.3); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+  .fstat .fv { color: var(--white); font-weight: 700; font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════
+     SCREEN 1 — SELECT
+════════════════════════ -->
+<div class="screen active" id="screen-select">
+  <div class="sel-wrap">
+    <div class="sel-logo">
+      <div class="org">Buffalo Valley Produce Auction</div>
+      <div class="name">Clerk Station</div>
+    </div>
+    <div class="sel-card">
+      <div class="sel-label">Select Auction</div>
+
+      <div class="auction-row sel" onclick="pickAuction(this,'260512')">
+        <div><div class="aid">260512</div><div class="ameta">May 12, 2026 · Regular Live Auction</div></div>
+        <span class="abadge badge-active">● Active</span>
+      </div>
+      <div class="auction-row" onclick="pickAuction(this,'260519')">
+        <div><div class="aid">260519</div><div class="ameta">May 19, 2026 · Regular Live Auction · Setup in progress</div></div>
+        <span class="abadge badge-setup">Setup</span>
+      </div>
+
+      <div class="sel-divider"></div>
+      <div class="sel-fields">
+        <div class="sel-field"><label>Terminal ID</label><input id="inp-terminal" value="T0" /></div>
+        <div class="sel-field"><label>Clerk Name</label><input id="inp-clerk" value="Clerk A" /></div>
+      </div>
+      <button class="btn-start" onclick="enterStation()">Enter Clerk Station →</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════
+     SCREEN 2 — ENTRY
+════════════════════════ -->
+<div class="screen" id="screen-entry">
+
+  <!-- Fixed top bar -->
+  <div class="topbar">
+    <div class="topbar-l">
+      <span class="topbar-title">SALES ENTRY</span>
+      <span class="topbar-meta" id="tb-auction">Auction 260512</span>
+      <span class="topbar-meta" id="tb-date"></span>
+      <span class="topbar-pill">● Active</span>
+    </div>
+    <div class="topbar-r">
+      <span id="tb-terminal">Terminal T0 · Clerk A</span>
+      <button class="btn-switch" onclick="switchAuction()">← Switch</button>
+    </div>
+  </div>
+
+  <!-- Fixed column header -->
+  <div class="col-header">
+    <div>Itm No.</div>
+    <div>Tax</div>
+    <div>Prod.</div>
+    <div>Cons. No.</div>
+    <div>Item(s) Description</div>
+    <div>Unit Price</div>
+    <div>Bidder ID</div>
+    <div>Qty</div>
+    <div>Total Price</div>
+  </div>
+
+  <!-- Single scrollable zone: committed rows + active row + spacer -->
+  <div class="table-scroll" id="table-scroll">
+
+    <!-- Committed rows injected here -->
+    <div id="tx-log"></div>
+
+    <!-- Active entry row — always right below last committed row -->
+    <div class="active-row-wrap" id="active-row-wrap">
+      <div class="active-row-label">→ Entering</div>
+      <div class="active-row">
+
+        <div class="active-cell">
+          <div class="cell-itm" id="cell-itmno">3672</div>
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-tax" value="Y" maxlength="1"
+            data-next="f-prod" onkeydown="handleKey(event,this)" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-prod" value="ORG-F" maxlength="6"
+            data-next="f-cons" onkeydown="handleKey(event,this)" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-cons" placeholder="Cons #"
+            data-next="f-desc" onkeydown="handleKey(event,this)" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-desc" placeholder="Item description"
+            data-next="f-price" onkeydown="handleKey(event,this)" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-price" placeholder="0.00"
+            data-next="f-bidder" onkeydown="handleKey(event,this)" oninput="calcTotal()" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-bidder" placeholder="Bidder"
+            data-next="f-qty" onkeydown="handleKey(event,this)" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-input" id="f-qty" placeholder="0"
+            data-next="" onkeydown="handleKey(event,this)" oninput="calcTotal()" />
+        </div>
+
+        <div class="active-cell">
+          <input class="cell-total" id="f-total" readonly tabindex="-1" placeholder="0.00" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Spacer — fills remaining viewport so active row can scroll to center -->
+    <div class="table-spacer" id="table-spacer"></div>
+
+  </div><!-- /table-scroll -->
+
+  <!-- Fixed footer -->
+  <div class="footer">
+    <div class="footer-hints">
+      <div class="h"><span class="kkey">Tab</span> Next field</div>
+      <div class="h"><span class="kkey">Enter</span> Confirm &amp; next row</div>
+      <div class="h"><span class="kkey">Esc</span> Clear row</div>
+      <div class="h"><span class="kkey">P</span> in Bidder = Passed out</div>
+      <div class="h"><span class="kkey">F12</span> Consignor inventory</div>
+    </div>
+    <div class="footer-stats">
+      <div class="fstat"><span class="fl">Items</span><span class="fv" id="stat-items">0</span></div>
+      <div class="fstat"><span class="fl">Auction Total</span><span class="fv" id="stat-total">$0.00</span></div>
+      <div class="fstat"><span class="fl">Terminal</span><span class="fv" id="stat-term">T0</span></div>
+    </div>
+  </div>
+
+</div><!-- /screen-entry -->
+
+<script>
+// ── SEED DATA ──────────────────────────────────────────
+const SEED = [
+  { itm:'3664', tax:'Y', prod:'ORG-F', cons:'5820', desc:'AZALEAS',           price:'13.00', bidder:'366', qty:'80',  total:'1040.00', pass:false },
+  { itm:'3665', tax:'Y', prod:'ORG-F', cons:'5820', desc:'GOLD MOP JUNIPERS', price:'13.50', bidder:'586', qty:'34',  total:'459.00',  pass:false },
+  { itm:'3666', tax:'Y', prod:'ORG-F', cons:'5820', desc:'GOLD MOP JUNIPERS', price:'13.50', bidder:'778', qty:'17',  total:'229.50',  pass:false },
+  { itm:'3667', tax:'Y', prod:'ORG-F', cons:'5820', desc:'AZALEAS',           price:'17.00', bidder:'586', qty:'10',  total:'170.00',  pass:false },
+  { itm:'3668', tax:'Y', prod:'ORG-F', cons:'5820', desc:'AZALEAS',           price:'16.50', bidder:'622', qty:'20',  total:'330.00',  pass:false },
+  { itm:'3669', tax:'Y', prod:'ORG-F', cons:'1105', desc:'PANSY FLATS',       price:'5.00',  bidder:'848', qty:'30',  total:'150.00',  pass:false },
+  { itm:'3670', tax:'Y', prod:'ORG-F', cons:'1105', desc:'PANSY FLATS',       price:'4.00',  bidder:'419', qty:'30',  total:'120.00',  pass:false },
+  { itm:'3671', tax:'Y', prod:'ORG-F', cons:'1105', desc:'PANSY FLATS',       price:'5.50',  bidder:'566', qty:'30',  total:'165.00',  pass:false },
+];
+
+let rows = [...SEED];
+let nextItm = 3672;
+let selectedAuction = '260512';
+let selectedEl = null;
+
+// ── SELECTION ──────────────────────────────────────────
+function pickAuction(el, id) {
+  if (selectedEl) selectedEl.classList.remove('sel');
+  el.classList.add('sel');
+  selectedEl = el;
+  selectedAuction = id;
+}
+
+function enterStation() {
+  const terminal = document.getElementById('inp-terminal').value.trim() || 'T0';
+  const clerk    = document.getElementById('inp-clerk').value.trim()    || 'Clerk';
+  const now      = new Date();
+  const dateStr  = (now.getMonth()+1).toString().padStart(2,'0') + '/' +
+                    now.getDate().toString().padStart(2,'0') + '/' +
+                    String(now.getFullYear()).slice(2);
+
+  document.getElementById('tb-auction').textContent  = 'Auction ' + selectedAuction;
+  document.getElementById('tb-date').textContent     = dateStr;
+  document.getElementById('tb-terminal').textContent = 'Terminal ' + terminal + ' · ' + clerk;
+  document.getElementById('stat-term').textContent   = terminal;
+
+  document.getElementById('screen-select').classList.remove('active');
+  document.getElementById('screen-entry').classList.add('active');
+
+  renderLog();
+  updateStats();
+  setSpacer();
+  scrollActiveToCenter();
+  setTimeout(() => focusFirst(), 80);
+}
+
+function switchAuction() {
+  document.getElementById('screen-entry').classList.remove('active');
+  document.getElementById('screen-select').classList.add('active');
+}
+
+// ── RENDER COMMITTED ROWS ──────────────────────────────
+function renderLog() {
+  const log = document.getElementById('tx-log');
+  log.innerHTML = rows.map(r => {
+    if (r.pass) {
+      return `<div class="tx-row">
+        <div class="tx-cell">${r.itm}</div>
+        <div class="tx-cell">${r.tax}</div>
+        <div class="tx-cell">${r.prod}</div>
+        <div class="tx-cell">${r.cons}</div>
+        <div class="tx-cell passed">PASSED OUT</div>
+        <div class="tx-cell">—</div>
+        <div class="tx-cell">—</div>
+        <div class="tx-cell">—</div>
+        <div class="tx-cell">—</div>
+      </div>`;
+    }
+    return `<div class="tx-row">
+      <div class="tx-cell">${r.itm}</div>
+      <div class="tx-cell">${r.tax}</div>
+      <div class="tx-cell">${r.prod}</div>
+      <div class="tx-cell">${r.cons}</div>
+      <div class="tx-cell">${r.desc}</div>
+      <div class="tx-cell">${r.price}</div>
+      <div class="tx-cell">${r.bidder}</div>
+      <div class="tx-cell">${r.qty}</div>
+      <div class="tx-cell">${r.total}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── SCROLL ACTIVE ROW TO VERTICAL CENTER ──────────────
+function scrollActiveToCenter() {
+  const scroller  = document.getElementById('table-scroll');
+  const activeRow = document.getElementById('active-row-wrap');
+
+  // offsetTop of active row relative to scroll container
+  const rowTop    = activeRow.offsetTop;
+  const rowHeight = activeRow.offsetHeight;
+  const viewH     = scroller.clientHeight;
+
+  // target: active row vertically centered in the viewport
+  const target = rowTop - (viewH / 2) + (rowHeight / 2);
+  scroller.scrollTop = Math.max(0, target);
+}
+
+// ── SPACER: fills screen below active row so it can center ──
+function setSpacer() {
+  const scroller  = document.getElementById('table-scroll');
+  const viewH     = scroller.clientHeight;
+  // half the viewport height of padding below active row
+  document.getElementById('table-spacer').style.height = Math.floor(viewH * 0.5) + 'px';
+}
+
+// ── CALC TOTAL ─────────────────────────────────────────
+function calcTotal() {
+  const p = parseFloat(document.getElementById('f-price').value) || 0;
+  const q = parseFloat(document.getElementById('f-qty').value)   || 0;
+  document.getElementById('f-total').value = (p && q) ? (p * q).toFixed(2) : '';
+}
+
+// ── CONFIRM ROW ────────────────────────────────────────
+function confirmRow() {
+  const tax    = document.getElementById('f-tax').value.trim().toUpperCase()   || 'Y';
+  const prod   = document.getElementById('f-prod').value.trim().toUpperCase()  || '';
+  const cons   = document.getElementById('f-cons').value.trim();
+  const desc   = document.getElementById('f-desc').value.trim().toUpperCase();
+  const price  = document.getElementById('f-price').value.trim();
+  const bidder = document.getElementById('f-bidder').value.trim();
+  const qty    = document.getElementById('f-qty').value.trim();
+
+  // P in bidder = passed out
+  if (bidder.toUpperCase() === 'P') {
+    rows.push({ itm:String(nextItm), tax, prod, cons, desc, price:'', bidder:'', qty:'', total:'', pass:true });
+    nextItm++;
+    finishRow(tax, prod, cons, false);
+    return;
+  }
+
+  // require the sale-specific fields
+  if (!cons || !desc || !price || !bidder || !qty) return;
+
+  const total = (parseFloat(price) * parseFloat(qty)).toFixed(2);
+  rows.push({ itm:String(nextItm), tax, prod, cons, desc, price, bidder, qty, total, pass:false });
+  nextItm++;
+  finishRow(tax, prod, cons, false);
+}
+
+function finishRow(tax, prod, cons) {
+  document.getElementById('cell-itmno').textContent = String(nextItm);
+
+  // keep tax, prod, cons from last row — only clear sale fields
+  document.getElementById('f-tax').value   = tax;
+  document.getElementById('f-prod').value  = prod;
+  document.getElementById('f-cons').value  = cons;  // keep same consignor
+  document.getElementById('f-desc').value  = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-bidder').value= '';
+  document.getElementById('f-qty').value   = '';
+  document.getElementById('f-total').value = '';
+
+  renderLog();
+  updateStats();
+  setSpacer();
+  // small delay to let DOM reflow before scrolling
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      scrollActiveToCenter();
+      focusFirst();
+    });
+  });
+}
+
+function focusFirst() {
+  // if cons is pre-filled, jump straight to description
+  const cons = document.getElementById('f-cons').value.trim();
+  document.getElementById(cons ? 'f-desc' : 'f-cons').focus();
+}
+
+function clearRow() {
+  document.getElementById('f-tax').value    = 'Y';
+  document.getElementById('f-prod').value   = 'ORG-F';
+  document.getElementById('f-cons').value   = '';
+  document.getElementById('f-desc').value   = '';
+  document.getElementById('f-price').value  = '';
+  document.getElementById('f-bidder').value = '';
+  document.getElementById('f-qty').value    = '';
+  document.getElementById('f-total').value  = '';
+  document.getElementById('f-cons').focus();
+}
+
+// ── STATS ──────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-items').textContent = rows.length.toLocaleString();
+  const total = rows.reduce((s, r) => s + (parseFloat(r.total) || 0), 0);
+  document.getElementById('stat-total').textContent =
+    '$' + total.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+// ── KEYBOARD ───────────────────────────────────────────
+function handleKey(e, input) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const nextId = input.dataset.next;
+    if (nextId) {
+      const el = document.getElementById(nextId);
+      el.focus(); el.select();
+    } else {
+      confirmRow(); // Tab on last field = confirm
+    }
+    return;
+  }
+  if (e.key === 'Enter') { e.preventDefault(); confirmRow(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); clearRow(); return; }
+  if (e.key === 'F12') {
+    e.preventDefault();
+    alert('F12 — Consignor Inventory\n(Opens consignor inventory reference — Step 2 feature)');
+  }
+}
+
+// ── RESIZE ─────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  setSpacer();
+  scrollActiveToCenter();
+});
+
+// ── INIT ───────────────────────────────────────────────
+selectedEl = document.querySelector('.auction-row');
+</script>
+</body>
+</html>
